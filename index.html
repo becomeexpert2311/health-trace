@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Health Trace">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Health Trace</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="v"></main>
+<nav id="nav">
+  <button data-a="nav" data-v="home"><i>🏠</i>Beranda</button>
+  <button data-a="nav" data-v="hist"><i>📋</i>Riwayat</button>
+  <button class="fab" data-a="add" aria-label="Tambah data">+</button>
+  <button data-a="nav" data-v="ther"><i>💊</i>Terapi</button>
+  <button data-a="nav" data-v="sett"><i>⚙️</i>Setelan</button>
+</nav>
+<div id="ov" class="ov hid"><div id="sh" class="sheet"></div></div>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
