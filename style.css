@@ -64,3 +64,5 @@ svg text{fill:var(--mu);font-size:11px}
 .sh-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:17px}
 #toast{position:fixed;left:50%;bottom:calc(92px + var(--sab));transform:translateX(-50%) translateY(20px);background:#0f1f2e;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90%;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%)}
+
+input,select{font-size:16px;-webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none}

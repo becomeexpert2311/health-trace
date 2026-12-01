@@ -87,10 +87,10 @@ function build(raw){
   return{ukur:u,mcu:m,terapi:t};
 }
 async function load(){
-  loading=true;err='';render();
+  loading=true;err='';if(V!=='sett')render();
   try{const r=await api('read');LS.setItem('ht_cache',JSON.stringify(r.data));DB=build(r.data);offline=false}
   catch(e){const c=jget('ht_cache',null);if(c){DB=build(c);offline=true;toast('Offline: menampilkan data terakhir')}else err=e.message}
-  loading=false;render();
+  loading=false;if(V!=='sett')render();
 }
 const has=()=>DB.ukur.length||DB.mcu.length||DB.terapi.length;
 const ser=(k,a='0000-00-00',b='9999-99-99')=>DB.ukur.filter(x=>x.k===k&&x.d>=a&&x.d<=b&&(k!=='gd'||isFast(x.kond)));
@@ -278,9 +278,9 @@ function drawForm(){
   let h=`<div class="sh-h"><b>${ed?'Ubah data':'Tambah data'}</b><button class="x" data-a="close">✕</button></div>`;
   if(!ed)h+=`<div class="chips">${Object.keys(KIND).map(x=>`<button class="chip ${x===k?'on':''}" data-a="kind" data-k="${x}">${KIND[x].t}</button>`).join('')}</div>`;
   else h+=`<div class="mu">${esc(ed.jenis)}</div>`;
-  if(k==='tensi'&&!ed)h+=`<div class="two"><div><label>Atas (sistolik)</label><input id="f_v1" type="number" inputmode="numeric" value="${esc(f.v1)}" placeholder="120"></div><div><label>Bawah (diastolik)</label><input id="f_v2" type="number" inputmode="numeric" value="${esc(f.v2)}" placeholder="80"></div></div>`;
-  else if(k==='lain'&&!ed)h+=`<label>Nama tes</label><input id="f_nm" list="nl" value="${esc(f.nm)}" placeholder="mis. LDL, HbA1c"><datalist id="nl">${[...new Set(DB.mcu.map(x=>x.jenis).concat(['LDL','HDL','Trigliserida','HbA1c','Ureum','Kreatinin']))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist><div class="two"><div><label>Nilai</label><input id="f_v1" type="number" inputmode="decimal" step="any" value="${esc(f.v1)}"></div><div><label>Satuan</label><input id="f_un" value="${esc(f.un)}"></div></div>`;
-  else h+=`<label>Nilai${ed?' ('+esc(ed.u)+')':K&&K.u?' ('+K.u+')':''}</label><input id="f_v1" type="number" inputmode="decimal" step="any" value="${esc(f.v1)}" placeholder="0">`;
+  if(k==='tensi'&&!ed)h+=`<div class="two"><div><label>Atas (sistolik)</label><input id="f_v1" type="text" inputmode="decimal" data-n="1" autocomplete="off" value="${esc(f.v1)}" placeholder="120"></div><div><label>Bawah (diastolik)</label><input id="f_v2" type="text" inputmode="decimal" data-n="1" autocomplete="off" value="${esc(f.v2)}" placeholder="80"></div></div>`;
+  else if(k==='lain'&&!ed)h+=`<label>Nama tes</label><input id="f_nm" list="nl" value="${esc(f.nm)}" placeholder="mis. LDL, HbA1c"><datalist id="nl">${[...new Set(DB.mcu.map(x=>x.jenis).concat(['LDL','HDL','Trigliserida','HbA1c','Ureum','Kreatinin']))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist><div class="two"><div><label>Nilai</label><input id="f_v1" type="text" inputmode="decimal" data-n="1" autocomplete="off" value="${esc(f.v1)}"></div><div><label>Satuan</label><input id="f_un" value="${esc(f.un)}"></div></div>`;
+  else h+=`<label>Nilai${ed?' ('+esc(ed.u)+')':K&&K.u?' ('+K.u+')':''}</label><input id="f_v1" type="text" inputmode="decimal" data-n="1" autocomplete="off" value="${esc(f.v1)}" placeholder="0">`;
   const cs=ed?(ed.sh==='Pengukuran'&&(KIND[k]||{}).c||[]):K.c;
   if(cs&&cs.length)h+=`<label>Kondisi</label><div class="chips">${cs.map(c=>`<button class="chip ${f.kond===c?'on':''}" data-a="cond" data-c="${esc(c)}">${c}</button>`).join('')}</div>`;
   const noT=ed&&ed.sh==='MCU_Lainnya'||k==='lain';
@@ -363,15 +363,16 @@ const act={
   del:d=>confirmDel(d.sh,d.id),
   delT:d=>confirmDel('Terapi',d.id),
   doDel:async()=>{const b=$('#sv');b.disabled=true;b.textContent='Menghapus…';try{await api('delete',{sheet:F.ds,id:F.di});closeSheet();toast('Terhapus');await load()}catch(x){$('#ferr').textContent=x.message;b.disabled=false;b.textContent='Ya, hapus'}},
-  test:async()=>{const e=$('#te');e.textContent='Menghubungkan…';try{const r=await api('read');const n=Object.keys(r.data).map(k=>k+': '+r.data[k].length).join(' · ');e.style.color='var(--g)';e.textContent='✓ Terhubung. '+n}catch(x){e.style.color='var(--r)';e.textContent='✗ '+x.message}},
+  test:async()=>{const e=$('#te');e.textContent='Menghubungkan…';try{const r=await api('read');LS.setItem('ht_cache',JSON.stringify(r.data));DB=build(r.data);const n=Object.keys(r.data).map(k=>k+': '+r.data[k].length).join(' · ');e.style.color='var(--g)';e.textContent='✓ Terhubung. '+n}catch(x){e.style.color='var(--r)';e.textContent='✗ '+x.message}},
   clr:()=>{if(confirm('Hapus URL, kunci, dan cache dari perangkat ini?')){['ht_cfg','ht_cache','ht_kind'].forEach(k=>LS.removeItem(k));location.reload()}}
 };
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&act[t.dataset.a])act[t.dataset.a](t.dataset,t)});
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()});
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.n)e.target.value=e.target.value.replace(/[^0-9.,]/g,'')});
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.c){cust[t.dataset.c]=t.value;render()}
-  else if(t.dataset.s){const k=t.dataset.s;cfg[k]=t.type==='checkbox'?t.checked:t.value.trim();saveCfg();if(['sex','dm','ht','gout'].includes(k))render();else if(k==='url'||k==='token'){if(cfg.url&&cfg.token)load()}}
+  else if(t.dataset.s){const k=t.dataset.s;cfg[k]=t.type==='checkbox'?t.checked:t.value.trim();saveCfg();if(['sex','dm','ht','gout'].includes(k))render();}
 });
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(cfg.url&&cfg.token){try{DB=build(jget('ht_cache',{}))}catch(e){}}
